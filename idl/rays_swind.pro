@@ -744,7 +744,7 @@ end
 function omega_pe, r
   compile_opt idl2
   ; returns plasma frequency
-  return, 8.98e3 * sqrt(density_r(r)) * 2 * !pi
+  return, 8.93e3 * sqrt(density_r(r)) * 2 * !pi
 end
 
 function domega_dr, r
