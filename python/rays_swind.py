@@ -12,19 +12,19 @@ class Scattering:
     http://adsabs.harvard.edu/abs/2019arXiv190900340K
     the routine works in Sun centered cartesian coordinates
     z is along the line of sight
-    
+
     EXAMPLE: Calling sequence, e.g. for LOFAR 30 MHz observations:
     from rays_swind import Scattering
     sim = Scattering(qeps2_scaling = 1.0, anis = 0.3, r_init = 1.75, asym = 1.0, f_ratio = 1.1)
     sim.run()
-     
+
     PARAMETERS:
     qeps2_scaling - scaling of qeps2 function (used 1./4,1/2, 1, 2, 4); default = 1 like in
                     ApJ Paper https://doi.org/10.3847/1538-4357/acf6c1
-     
-    anis   - wavenumber anisotropy of density turbulence q_par/q_perp   ; default =0.25 
+
+    anis   - wavenumber anisotropy of density turbulence q_par/q_perp   ; default =0.25
              anis->+infty, quasi-paraller density fluctuations
-             anis=1 isotropic density fluctuations 
+             anis=1 isotropic density fluctuations
 
     r_init - initial location of the source (to check local plasma frequency IDL> omega_pe(r_init)/2/!Pi/1e6 [MHz])
     r_init=1.75D0 ;(around 32 MHz)
@@ -35,11 +35,11 @@ class Scattering:
     r_init=57.D0 ;(around 0.118 MHz)
     r_init=10.D0 ;(around 0.765 MHz)
     r_init=20.D0 ;(around 0.338 MHz)
-       
+
     f_ratio - ratio of emitted frequency to local plasma frequency at the source
               i.e. omega/omega_pe(r_init)
-     
-    asym  - asymetry parameter density fluctuations assymetry sunward/anisunward 
+
+    asym  - asymetry parameter density fluctuations assymetry sunward/anisunward
     asym=1 - symmetric;
     0<asym<1 => more outward density fluctuation (inward radio stronger scattered)
     1<asym<2 => more inward density fluctuations (outward radio stronger scattered)
@@ -106,7 +106,7 @@ class Scattering:
 
     def nu_scat(self, r, omega, qeps2_scaling):
         c = 2.998e10
-        
+
         nu_s = self.nu_scat_fixed(r, omega, qeps2_scaling)
         # changes here to avoid other changes in the code
         return nu_s # units of rad^2/s
@@ -150,7 +150,7 @@ class Scattering:
         r_init = self.r_init
         asym = self.asym
         f_ratio = self.f_ratio
-        
+
         # Constants
         N = 999 # photon number
         R_s = 6.96e10 # solar radius [cm]
@@ -211,8 +211,8 @@ class Scattering:
         ax[0,0].plot(np.cos(pp), np.sin(pp), linewidth = 2, color = 'gold')
         ax[0,0].plot([0,0], [-3*r_init, 3*r_init], '--', color = 'grey', linewidth = 0.8)
         ax[0,0].plot([-3*r_init, 3*r_init], [0,0], '--', color = 'grey', linewidth = 0.8)
-        ax[0,0].set_xlabel('Z [R$_\odot$]')
-        ax[0,0].set_ylabel('X [R$_\odot$]')
+        ax[0,0].set_xlabel(r'Z [R$_	ext{	extodot}$]')
+        ax[0,0].set_ylabel(r'X [R$_	ext{	extodot}$]')
         ax[0,0].set_xlim(-3*r_init, 3*r_init)
         ax[0,0].set_ylim(-3*r_init, 3*r_init)
         ax[0,0].set_aspect('equal', 'box')
@@ -221,8 +221,8 @@ class Scattering:
         ax[0,1].plot(np.cos(pp), np.sin(pp), linewidth = 2, color = 'gold')
         ax[0,1].plot([0,0], [-3*r_init, 3*r_init], '--', color = 'grey', linewidth = 0.8)
         ax[0,1].plot([-3*r_init, 3*r_init], [0,0], '--', color = 'grey', linewidth = 0.8)
-        ax[0,1].set_xlabel('X [R$_\odot$]')
-        ax[0,1].set_ylabel('Y [R$_\odot$]')
+        ax[0,1].set_xlabel(r'X [R$_	ext{	extodot}$]')
+        ax[0,1].set_ylabel(r'Y [R$_	ext{	extodot}$]')
         ax[0,1].set_xlim(-3*r_init, 3*r_init)
         ax[0,1].set_ylim(-3*r_init, 3*r_init)
         ax[0,1].set_aspect('equal', 'box')
@@ -239,10 +239,11 @@ class Scattering:
         dri[N_rint-1] = 0
         tau_scat = np.zeros(N_rint)
 
+        # Replaced integrate.simps with integrate.simpson for scipy 1.14+ compatibility
         for j in range(len(rint)-3):
-            tau_scat[j] = integrate.simps(
+            tau_scat[j] = integrate.simpson(
                             self.nu_scat(rint[j:N_rint-1], omega0, qeps2_scaling) / c_r / np.sqrt(1-self.omega_pe(rint[j:N_rint-1])**2 / omega0**2),
-                            x = rint[j:N_rint-1]                    
+                            x = rint[j:N_rint-1]
                         )
 
         tau_scat[len(rint)-1] = tau_scat[len(rint)-4]
@@ -281,7 +282,7 @@ class Scattering:
         #istop = np.where(omega_pe_temp == min_stop)
         #r_stop = rint[istop]
         tau_scat_temp = abs(tau_scat-(0.1*30*np.pi/180/f_start)**2) # extra lines required to get mloc
-        min_tau = min(tau_scat_temp) # value differs from IDL version by -0.2
+        min_tau = min(tau_scat_temp)
         mloc = np.where(tau_scat_temp == min_tau)
 
         # angular spread less than (0.1 * 32 / f_start)^2 radians^2
@@ -308,8 +309,8 @@ class Scattering:
         ax[1,1].yaxis.set_major_formatter(logfmt)
         ax[1,1].xaxis.set_major_formatter(logfmt)
         ax[1,1].xaxis.set_minor_formatter(NullFormatter())
-        ax[1,1].set_xlabel('Distance [R$_\odot$]')
-        ax[1,1].set_ylabel('Scattering depth $\\tau$')
+        ax[1,1].set_xlabel(r'Distance [R$_	ext{	extodot}$]')
+        ax[1,1].set_ylabel(r'Scattering depth $	au$')
 
         print('Stopping distance for calculations = {0} R_sun'.format(r_stop))
 
@@ -328,14 +329,14 @@ class Scattering:
 
             nu_s = self.nu_scat(r, omega, qeps2_scaling)
             nu_s = nu_s0 * (nu_s > nu_s0) + nu_s * (nu_s <= nu_s0)
-                
+
             g0 = np.sqrt(nu_s * kc**2)
             # print(1/max(nu_s))
             dt_ref = min(abs(kc/(self.domega_dr(r) * c_r)/20))
             dt_dr = min(r/(c_r/omega0*kc))/20
             # mean scattering time in seconds
             dt = min([0.3/max(nu_s), dt0, dt_ref, dt_dr])
-            
+
             # distance measured in solar radii. These values differ due to random function
             # used to generate kc, kx etc
             drx_dt = c_r/omega*kc*kx/kc
@@ -385,26 +386,6 @@ class Scattering:
             kcy = kcy + a_perp*kcy*dt + a_g0*(wy - kcy*kw/akc**2)
             kcz = kcz + a_par*kcz*dt + a_g0*(wz - kcz*kw*anis/akc**2) * anis
 
-            #   print('dk^2 = ', min((kcx1)*kcx1+(kcy1)*kcy1+(kcz1)*kcz1), max((kcx1)*kcx1+(kcy1)*kcy1+(kcz1)*kcz1), min(kcx*kcx+kcy*kcy+kcz*kcz), max(kcx*kcx+kcy*kcy+kcz*kcz)
-
-            #   kc_old2new = kc/np.sqrt(kx**2+ky**2+kz**2)
-            #   kx = kx * kc_old2new
-            #   ky = ky * kc_old2new
-            #   kz = kz * kc_old2new
-            #   kc = np.sqrt(kx**2+ky**2+kz**2)
-            
-            #   ax = c_s**2 * omega**2 / kc**2
-            #   ay = 0
-            #   az = 0
-            #   kcx = kcx - nu_s*(1 + ax)*kcx*dt + g0*(wx - kcx*kw/kc**2 * (1 - np.sqrt(2*ax)))#*np.sqrt(np.abs(ay*az))
-            #   kcy = kcy - nu_s*(1 + ay)*kcy*dt + g0*(wy - kcy*kw/kc**2 * (1 - np.sqrt(2*ay)))#*np.sqrt(np.abs(ax*az))
-            #   kcz = kcz - nu_s*(1 + az)*kcz*dt + g0*(wz - kcz*kw/kc**2 * (1 - np.sqrt(2*az)))#*np.sqrt(np.abs(ax*ay))
-            #   kz = kz + g0*np.abs(wz)
-            #   kx = kx + g0*(-wx*np.sin(fi) + (wz*sintheta - wy*costheta)*np.cos(fi))
-            #   ky = ky + g0*(wx*np.cos(fi) + (wz*sintheta - wy*costheta)*np.sin(fi))
-            #   kz = kz + g0*(wz*costheta + wy*sintheta)
-            #   Thejappa approach
-
             kx = -kcx*np.sin(fi) - kcy*costheta*np.cos(fi) + kcz*sintheta*np.cos(fi)
             ky = kcx*np.cos(fi) - kcy*costheta*np.sin(fi) + kcz*sintheta*np.sin(fi)
             kz = kcy*sintheta + kcz*costheta
@@ -439,29 +420,23 @@ class Scattering:
 
             # kc_norm = np.sqrt(kx**2 + ky**2 + kz**2)
             nu_e = 2.91e-6 * self.density_r(r) * 20/Te**1.5 * self.omega_pe(r)**2 / omega**2
-            #nu_col = np.pi * (4.8e-10)**4 * self.density_r(r) * 20/np.sqrt(9.1e-28 * (11605*Te*1.38e-16)**3) * self.omega_pe(r)**2 / omega**2
 
             # optical depth of the photons
             tau = tau + nu_e * dt
-            #frac = (1.5e7/3e10)**2
-            #kc = kc - nu_s * kc * dt * frac + np.sqrt(g0*frac) * np.random.uniform(0, 1, size = len(rz)) * np.sqrt(dt)
 
             t = t + dt
 
             if max(tau) >= 4.61: # exp(-4.61) = 0.01
                 # retaining photons that are not absorbed
-                not_absorbed = np.where((tau - min(tau)) <= 4.61)[0] # exp(-4.61) = 0.01       
+                not_absorbed = np.where((tau - min(tau)) <= 4.61)[0] # exp(-4.61) = 0.01
                 rx, ry, rz = rx[not_absorbed], ry[not_absorbed], rz[not_absorbed]
                 kx, ky, kz = kx[not_absorbed], ky[not_absorbed], kz[not_absorbed]
                 tau = tau[not_absorbed]
-                #exit()
 
-            #rNone = np.where(r >= r_stop, r, None) # provides array of None where r <= r_stop and r where r >= r_stop
-            #if len([x for x in rNone if x is not None]) >= 1: # if number of elements in r >= r_stop is >= 1. Use ths if using above line
             if len(np.where(r >= r_stop)[0]) >= 1: # if number of elements in r >= r_stop is >= 1
 
                 if 'rr' in dir():
-                
+
                     tt = np.append(tt, np.zeros(len(np.where(r >= r_stop)[0])) + t)
                     kxx, kx = np.append(kxx, kx[np.where(r >= r_stop)[0]]), kx[np.where(r < r_stop)[0]]
                     kyy, ky = np.append(kyy, ky[np.where(r >= r_stop)[0]]), ky[np.where(r < r_stop)[0]]
@@ -480,8 +455,7 @@ class Scattering:
                     rr, r = np.append(rr, r[np.where(r >= r_stop)[0]]), r[np.where(r < r_stop)[0]]
 
                 else:
-                    
-                    # tt, rr, kk, rxx, ryy, rzz, kxx, kyy, kzz = 0          
+
                     tt = np.zeros(len(np.where(r >= r_stop)[0])) + t
 
                     kxx, kx = kx[np.where(r >= r_stop)[0]], kx[np.where(r < r_stop)[0]]
@@ -500,17 +474,10 @@ class Scattering:
                     kk, kc = kc[np.where(r >= r_stop)[0]], kc[np.where(r < r_stop)[0]]
                     rr, r = r[np.where(r >= r_stop)[0]], r[np.where(r < r_stop)[0]]
 
-                    # important: rr or rz should last line!
-            
             if t >= (tplot + dt_save):
 
                 tplot = tplot + dt_save
-                pp = np.linspace(0, 6.28319, num = 41) # findgen(41)/40*!pi*2
-
-                #fig2 = plt.figure(figsize = (5,5))
-                #fig2.plot(rz0, rx0, marker = 'x', color = 'k', linewidth = 0.5, markersize = 5)
-                #fig2.plot(r_stop*np.cos(pp), r_stop*np.sin(pp), linestyle = (0, (1, 10)), color = 'k', linewidth = 0.5)
-                #dt_save = dt
+                pp = np.linspace(0, 6.28319, num = 41)
 
                 fig3, ax3 = plt.subplots(2, 1, figsize = (6,10))
                 obs_i0 = np.where(kz/kc > 0.9)[0]
@@ -527,10 +494,9 @@ class Scattering:
                 ax3[0].set_xlim(-round(r_stop+5.1,-1), round(r_stop+5.1,-1))
                 ax3[0].set_ylim(-round(r_stop+5.1,-1), round(r_stop+5.1,-1))
                 ax3[0].set_aspect('equal', 'box')
-                ax3[0].set_xlabel('X [R$_\odot$]')
-                ax3[0].set_ylabel('Y [R$_\odot$]')
+                ax3[0].set_xlabel(r'X [R$_	ext{	extodot}$]')
+                ax3[0].set_ylabel(r'Y [R$_	ext{	extodot}$]')
 
-                #rp = 0.1 * (r_stop - r_init)
                 rp = 0.333 * (r_stop - r_init)
                 rzc = np.sqrt(r_stop**2 - rp**2)
                 ax3[1].plot(rz0, rx0, marker = 'x', color = 'k', linewidth = 0.5, markersize = 5)
@@ -541,53 +507,43 @@ class Scattering:
                 ax3[1].plot([rzc, rzc], [-rp, rp], color = 'c', linewidth = 0.5)
                 ax3[1].scatter([rz], [rx], marker = '.', color = 'green', linewidth = 0.5, s = 1)
                 ax3[1].plot(rz[obs_i0], rx[obs_i0], linestyle = (0, (1, 10)), color = 'red', linewidth = 0.5)
-                
-                # oploting emission direction
-                #ax3[1].plot([0, np.cos(dir_beam)*r_stop], [0, np.sin(dir_beam)*r_stop], linestyle = 'dashed', color = 'orange')
 
                 rp = np.linspace(1, 215, 100)
                 BxE, ByE, BzE = self.parker_Bxyz_Earth(rp, np.pi/2, np.pi/2)
-                ps_ang = np.arctan2(ByE,BxE)    
+                ps_ang = np.arctan2(ByE,BxE)
                 ax3[1].plot(rp*np.cos(ps_ang), rp*np.sin(ps_ang), color = 'red', linestyle = 'dashed', linewidth = 1)
                 BxE, ByE, BzE = self.parker_Bxyz_Earth(rp, np.pi/2, np.pi/4)
-                ps_ang = np.arctan2(ByE,BxE)    
+                ps_ang = np.arctan2(ByE,BxE)
                 ax3[1].plot(rp*np.cos(ps_ang), rp*np.sin(ps_ang), color = 'red', linestyle = 'dashed', linewidth = 1)
                 BxE, ByE, BzE = self.parker_Bxyz_Earth(rp, np.pi/2, 0)
-                ps_ang = np.arctan2(ByE,BxE)    
+                ps_ang = np.arctan2(ByE,BxE)
                 ax3[1].plot(rp*np.cos(ps_ang), rp*np.sin(ps_ang), color = 'red', linestyle = 'dashed', linewidth = 1)
                 BxE, ByE, BzE = self.parker_Bxyz_Earth(rp, np.pi/2, -np.pi/4)
-                ps_ang = np.arctan2(ByE,BxE)    
+                ps_ang = np.arctan2(ByE,BxE)
                 ax3[1].plot(rp*np.cos(ps_ang), rp*np.sin(ps_ang), color = 'red', linestyle = 'dashed', linewidth = 1)
-                
+
                 ax3[1].set_xlim(-r_stop-2, r_stop+2)
                 ax3[1].set_ylim(-r_stop-2, r_stop+2)
                 ax3[1].set_aspect('equal', 'box')
-                ax3[1].set_xlabel('Z [R$_\odot$]')
-                ax3[1].set_ylabel('X [R$_\odot$]')
+                ax3[1].set_xlabel(r'Z [R$_	ext{	extodot}$]')
+                ax3[1].set_ylabel(r'X [R$_	ext{	extodot}$]')
 
-                fig3.tight_layout()   
-                
-                # uncomment these 3 lines to see scattering plots
+                fig3.tight_layout()
+
                 plt.draw()
                 plt.pause(1.5)
                 plt.close(fig = fig3)
 
-                # if rather stop at each plot and only proceed when you close the window, comment above 3 lines and use:
-                #plt.show()
-
                 print('t = {0}, <r> = {1}, N_phot = {2}, <weight> = {3}'.format(t, np.mean(r), len(tau), np.mean(np.exp(-tau))))
                 print('F = ', np.mean(np.sqrt(self.omega_pe(r)**2 + kc**2)/omega[0:len(kc)]), min(np.sqrt(self.omega_pe(r)**2 + kc**2)/omega[0:len(kc)]), max(np.sqrt(self.omega_pe(r)**2 + kc**2)/omega[0:len(kc)]))
-                # had to add subscript range to omega as python can not broadcast mismatched array sizes, whereas IDL just uses the elements that match the min array size such
-                # that the answer is size of smallest array used
 
                 r_tab = r_init + (r_stop - r_init) * np.linspace(0, 900, num = 900)/(900-1)
-                d_delay = integrate.simps(1/np.sqrt(1 - self.omega_pe(r_tab)**2 / omega0**2), x = r_tab) / c_r
-                tau_exp = integrate.simps(2.91e-6 * self.density_r(r_tab) * 20/Te**1.5 * self.omega_pe(r_tab)**2 / omega0**2 / np.sqrt(1 - self.omega_pe(r_tab)**2 / omega0**2), x = r_tab) / c_r
+                d_delay = integrate.simpson(1/np.sqrt(1 - self.omega_pe(r_tab)**2 / omega0**2), x = r_tab) / c_r
+                tau_exp = integrate.simpson(2.91e-6 * self.density_r(r_tab) * 20/Te**1.5 * self.omega_pe(r_tab)**2 / omega0**2 / np.sqrt(1 - self.omega_pe(r_tab)**2 / omega0**2), x = r_tab) / c_r
 
                 time.sleep(0.01)
 
 
-        # rr, kk, t_free have 995 elements, IDL versions have 996. Values all similar.
         r_free = np.sqrt((rxx - rxx0)**2 + (ryy - ryy0)**2 + (rzz - rzz0)**2)
         rr = np.sqrt(rxx**2 + ryy**2 + rzz**2)
         kk = np.sqrt(kxx**2 + kyy**2 + kzz**2)
@@ -597,30 +553,14 @@ class Scattering:
         cosx, cosy, cosz = kxx/kk, kyy/kk, kzz/kk
         fi = np.arctan2(cosy, cosx)
 
-        # cosx0, cosy0, cosz0 = (rxx - rxx0)/r_free, (ryy - ryy0)/r_free, (ryy - ryy0)/r_free
-        # xa_free = np.arctan((rxx - rxx0)/(rzz - rzz0))
-        # ya_free = np.arctan((ryy - ryy0)/(rzz - rzz0))
-
-        # collecting photons at infinity into angle (far-away source)
-        # correct method for far away source
         obs_i = np.where((kzz/kk >= 0.9) & (kzz/kk <= 1.0))
         ww = np.exp(-tau0[obs_i])
         x0, y0 = r_free*kxx/kk, r_free*kyy/kk
         x_im, y_im = rxx[obs_i] - x0[obs_i], ryy[obs_i] - y0[obs_i]
 
-        #x0, y0 = np.sqrt((rzz - rz0)**2 + (rxx - rx0)**2 + (ryy - ry0)**2) * cosx, np.sqrt((rzz - rz0)**2 + (rxx - rx0)**2 + (ryy - ry0)**2) * cosy
-        #x0, y0 = (r_stop - r_init)*np.tan(np.arccos(cosr_stop)), (r_stop - r_init)*np.tan(np.arccos(cosr_stop))
-        #x0, y0 = (rzz - r_init)*np.sqrt((rzz - r_init)**2 + rxx**2 + ryy**2)*cosx, max(rzz)*cosy
-
-        #x0, y0 = (rzz - rzz0)*kxx/kzz, (rzz - rzz0)*kyy/kzz
-        #x0, y0 = kxx/kk*c_r*tt, kyy/kk*c_r*tt
-
-        # time integrated source FWHM size centroids and shifts in R_sun units
         xc, yc = np.mean(x_im * ww)/np.mean(ww), np.mean(y_im * ww)/np.mean(ww)
         sx = np.sqrt(np.mean(x_im**2 * ww - xc**2 * ww)/np.mean(ww)) * 2.355 # differs to IDL by 0.01
         sy = np.sqrt(np.mean(y_im**2 * ww - yc**2 * ww)/np.mean(ww)) * 2.355 # differs to IDL by 0.007
-
-        # collect photons at 1 AU
 
         z_shift = (au - rzz)/cosz
         x_au = rxx + cosx*z_shift
@@ -633,7 +573,6 @@ class Scattering:
         ya_im = np.arctan(kyy[obs_im]/kzz[obs_im]) - np.arctan((y_au[obs_im] - ryy0[obs_im])/(z_au[obs_im] - rzz0[obs_im])) + np.arctan(-ryy0[obs_im]/(z_au[obs_im] - rzz0[obs_im]))
         wa = np.exp(-tau0[obs_im])
 
-        # angle imaging for closely located sources
         xac, yac = np.mean(xa_im*wa)/np.mean(wa), np.mean(ya_im*wa)/np.mean(wa)
         sax = np.sqrt(np.mean(xa_im**2*wa - xac**2 * wa)/np.mean(wa))*2.355
         say = np.sqrt(np.mean(ya_im**2*wa - yac**2 * wa)/np.mean(wa))*2.355 # differs to IDL by 0.005
@@ -645,7 +584,6 @@ class Scattering:
         err_sx = sx*np.sqrt(2)/np.sqrt(len(x_im) + 1e-8)
         err_sy = sy*np.sqrt(2)/np.sqrt(len(y_im) + 1e-8)
 
-        # without absorption
         xc_noa, yc_noa = np.mean(x_im), np.mean(y_im)
         sx_noa = np.sqrt(np.mean(x_im**2 - xc_noa**2))*2.355
         sy_noa = np.sqrt(np.mean(y_im**2 - yc_noa**2))*2.355
@@ -653,18 +591,14 @@ class Scattering:
         xlimits = [-1.1*max([xc*2, sx*2, 1]), 1.1*max([xc*2, sx*2, 1])]
         ylimits = [-1.1*max([yc*2, sy*2, 1]), 1.1*max([yc*2, sy*2, 1])]
 
-        # angular distribution for all photons  at r > r_stop
-        #dtbin = (np.mean(tt - t_free) - min(tt - t_free))/10
-        #t_max = np.mean(tt - t_free)*2
-        #pdf_mu, tbins = np.asarray((np.histogram(tt - t_free, weights = np.exp(-tau0*kzz/kk), bins = np.arange(0, t_max, dtbin), density = True)))# / (np.asarray(np.histogram(tt - t_free, weights = np.exp(-tau0), bins = np.arange(0, t_max, dtbin), density = True))+1e-10)
-        #pdf_mu1, tbins1 = np.asarray((np.histogram(tt - t_free, weights = kzz/kk, bins = np.arange(0, t_max, dtbin), density = True)))# / (np.asarray(np.histogram(tt - t_free, weights = 1.0, bins = np.arange(0, t_max, dtbin), density = True))+1e-10)
-
-        # Angular distribution of ALL photons
         cosA, w2 = np.concatenate([(kzz/kk - 1), -(kzz/kk - 1)]), np.concatenate([np.exp(-tau0), np.exp(-tau0)])
         muc = np.mean(w2 * cosA) / np.mean(w2)
         smu = np.sqrt(np.mean((cosA - muc)**2 * w2) / np.mean(w2))
-        thetac = np.mean(w2 * np.arccos(cosA)) / np.mean(w2)
-        s_theta = np.sqrt(np.mean((np.arccos(cosA) - thetac)**2 * w2) / np.average(w2)) * 180/np.pi
+
+        # Safe clipping to avoid invalid value in arccos due to precision issues
+        cosA_clipped = np.clip(cosA, -1.0, 1.0)
+        thetac = np.mean(w2 * np.arccos(cosA_clipped)) / np.mean(w2)
+        s_theta = np.sqrt(np.mean((np.arccos(cosA_clipped) - thetac)**2 * w2) / np.average(w2)) * 180/np.pi
         print('Direction = {0} degrees and FWHM angle = {1} degrees'.format(thetac*180/np.pi, s_theta))
 
         mubin = 0.01
@@ -673,16 +607,15 @@ class Scattering:
         mubin = 0.05
         pdf_mu, mubins = np.histogram((kzz/kk), weights = np.exp(-tau0), bins = np.arange(0, 1, mubin))
 
-        fig4, ax4 = plt.subplots(2, 3, figsize = (10,6))
+        fig4, fig4_axes = plt.subplots(2, 3, figsize = (10,6))
 
-        ax4[0,0].step(mubins[:-1] + mubin/2, pdf_mu/max(pdf_mu), color = 'k')
-        ax4[0,0].plot([mu_halfw, mu_halfw], [0, 1], 'k--', linewidth = 0.5)
-        ax4[0,0].set_xlabel('mu = kzz/kk')
-        ax4[0,0].set_xlim(0, 1)
-        ax4[0,0].set_ylim(0, 1)
-        print('mu_HW = {0}, Theta_HW = {1}'.format(mu_halfw, np.arccos(mu_halfw)*180/np.pi))
+        fig4_axes[0,0].step(mubins[:-1] + mubin/2, pdf_mu/max(pdf_mu), color = 'k')
+        fig4_axes[0,0].plot([mu_halfw, mu_halfw], [0, 1], 'k--', linewidth = 0.5)
+        fig4_axes[0,0].set_xlabel('mu = kzz/kk')
+        fig4_axes[0,0].set_xlim(0, 1)
+        fig4_axes[0,0].set_ylim(0, 1)
+        print('mu_HW = {0}, Theta_HW = {1}'.format(mu_halfw, np.arccos(np.clip(mu_halfw, -1.0, 1.0))*180/np.pi))
 
-        # Only obs_i photons
         deltaT = tt[obs_i] - t_free[obs_i]
         dtbin = (np.mean(deltaT) - min(deltaT))/23
         maxT = np.mean(deltaT)*2.3
@@ -696,109 +629,107 @@ class Scattering:
         t_HM_after = tbins[np.where(Tpdf/max(Tpdf) >= 0.5)].max() + dtbin/2
         t_1e_after = tbins[np.where(Tpdf/max(Tpdf) >= np.exp(-1))].max() + dtbin/2
 
-        # tbins = 0.5*(tbins[1:]+tbins[:-1])  # use this to plot bar centres rather than edges. Avoids having to use tbins[:-1] in step plot
-
-        ax4[0,1].step(tbins[:-1] + dtbin/2, Tpdf/max(Tpdf), color = 'k')
-        ax4[0,1].step(tbins_noa[:-1] + dtbin/2, Tpdf_noa/max(Tpdf_noa),'--', color = 'fuchsia')
-        ax4[0,1].plot([t_max, t_max], [min(max_Tpdf_temp), max(max_Tpdf_temp)], 'k--', linewidth = 0.5)
-        ax4[0,1].plot([t_HM_before, t_HM_before], [min(max_Tpdf_temp), max(max_Tpdf_temp)], 'k:', linewidth = 0.5)
-        ax4[0,1].plot([t_HM_after, t_HM_after], [min(max_Tpdf_temp), max(max_Tpdf_temp)], 'k:', linewidth = 0.5)
-        ax4[0,1].set_xlabel('Time [s]')
-        ax4[0,1].set_xlim(0, maxT)
-        ax4[0,1].set_ylim(0, 1)
+        fig4_axes[0,1].step(tbins[:-1] + dtbin/2, Tpdf/max(Tpdf), color = 'k')
+        fig4_axes[0,1].step(tbins_noa[:-1] + dtbin/2, Tpdf_noa/max(Tpdf_noa),'--', color = 'fuchsia')
+        fig4_axes[0,1].plot([t_max, t_max], [min(max_Tpdf_temp), max(max_Tpdf_temp)], 'k--', linewidth = 0.5)
+        fig4_axes[0,1].plot([t_HM_before, t_HM_before], [min(max_Tpdf_temp), max(max_Tpdf_temp)], 'k:', linewidth = 0.5)
+        fig4_axes[0,1].plot([t_HM_after, t_HM_after], [min(max_Tpdf_temp), max(max_Tpdf_temp)], 'k:', linewidth = 0.5)
+        fig4_axes[0,1].set_xlabel('Time [s]')
+        fig4_axes[0,1].set_xlim(0, maxT)
+        fig4_axes[0,1].set_ylim(0, 1)
 
         print('Tmax = {0}, Delay = {1}, HM Before = {2}, HM After = {3}'.format(t_max[0], t_max[0], t_HM_before, t_HM_after))
         r_proj = r_init * np.sin(rtheta[0])
 
-        ax4[0,2].scatter(x_im, y_im, marker = '.', color = 'black', linewidth = 0.5, s = 1)
-        ax4[0,2].plot(np.cos(pp), np.sin(pp), linewidth = 1, color = 'gold')
-        ax4[0,2].plot(r_init*np.cos(pp), r_init*np.sin(pp), 'k--', linewidth = 0.5)
-        ax4[0,2].plot(r_proj*np.cos(pp), r_proj*np.sin(pp), 'r--', linewidth = 0.5)
-        ax4[0,2].plot(r_scat*np.sin(rtheta[0])*np.cos(pp), r_scat*np.sin(rtheta[0])*np.sin(pp), '--', color = 'fuchsia')
-        ax4[0,2].plot([xc, xc], [yc, yc], marker = 'x', color = 'green')
-        ax4[0,2].set_xlim(xlimits[0]-0.4, xlimits[1]+0.4)
-        ax4[0,2].set_ylim(xlimits[0]-0.4, xlimits[1]+0.4)
-        ax4[0,2].set_aspect('equal', 'box')
+        fig4_axes[0,2].scatter(x_im, y_im, marker = '.', color = 'black', linewidth = 0.5, s = 1)
+        fig4_axes[0,2].plot(np.cos(pp), np.sin(pp), linewidth = 1, color = 'gold')
+        fig4_axes[0,2].plot(r_init*np.cos(pp), r_init*np.sin(pp), 'k--', linewidth = 0.5)
+        fig4_axes[0,2].plot(r_proj*np.cos(pp), r_proj*np.sin(pp), 'r--', linewidth = 0.5)
+        fig4_axes[0,2].plot(r_scat*np.sin(rtheta[0])*np.cos(pp), r_scat*np.sin(rtheta[0])*np.sin(pp), '--', color = 'fuchsia')
+        fig4_axes[0,2].plot([xc, xc], [yc, yc], marker = 'x', color = 'green')
+        fig4_axes[0,2].set_xlim(xlimits[0]-0.4, xlimits[1]+0.4)
+        fig4_axes[0,2].set_ylim(xlimits[0]-0.4, xlimits[1]+0.4)
+        fig4_axes[0,2].set_aspect('equal', 'box')
 
         print('With absorption:')
         print('X-shift [R_s] = {0} +/- {1}   Y-shift [R_s] = {2} +/- {3}'.format(xc - r_init*np.sin(rtheta[0]), err_xc, yc - 0, err_yc))
         print('Xsize [R_s] = {0} +/- {1}   Ysize [R_s] = {2} +/- {3}'.format(sx, err_sx, sy, err_sy))
+
         print('Without absorption:')
         print('X-shift [R_s] = {0}   Y-shift [R_s] = {1}'.format(xc_noa - r_init*np.sin(rtheta[0]), yc_noa - 0))
         print('Xsize [R_s] = {0}   Ysize [R_s] = {1}'.format(sx_noa, sy_noa))
 
-        # with absorption
-        xc_time, xc_bins_ignore = np.histogram(deltaT, weights = x_im*ww, bins = np.arange(0, maxT, dtbin))
-        xc_time = xc_time/np.histogram(deltaT, weights = ww, bins = np.arange(0, maxT, dtbin))[0] + 1e-10
-        yc_time, yc_bins_ignore = np.histogram(deltaT, weights = y_im*ww, bins = np.arange(0, maxT, dtbin))
-        yc_time = yc_time/np.histogram(deltaT, weights = ww, bins = np.arange(0, maxT, dtbin))[0] + 1e-10
-        xs2_time, xc_bins_ignore = np.histogram(deltaT, weights = x_im**2 * ww, bins = np.arange(0, maxT, dtbin))
-        xs2_time = xs2_time/np.histogram(deltaT, weights = ww, bins = np.arange(0, maxT, dtbin))[0] + 1e-10
-        ys2_time, xc_bins_ignore = np.histogram(deltaT, weights = y_im**2 * ww, bins = np.arange(0, maxT, dtbin))
-        ys2_time = ys2_time/np.histogram(deltaT, weights = ww, bins = np.arange(0, maxT, dtbin))[0] + 1e-10
+        # Safely compute histograms to avoid divisions by zero in empty bins
+        norm_denom = np.histogram(deltaT, weights = ww, bins = np.arange(0, maxT, dtbin))[0]
+        safe_denom = np.where(norm_denom == 0, 1e-10, norm_denom)
 
-        xs_time = np.sqrt(xs2_time - xc_time**2)*2.355
-        ys_time = np.sqrt(ys2_time - yc_time**2)*2.355
+        xc_time, xc_bins_ignore = np.histogram(deltaT, weights = x_im*ww, bins = np.arange(0, maxT, dtbin))
+        xc_time = xc_time / safe_denom
+        yc_time, yc_bins_ignore = np.histogram(deltaT, weights = y_im*ww, bins = np.arange(0, maxT, dtbin))
+        yc_time = yc_time / safe_denom
+        xs2_time, xc_bins_ignore = np.histogram(deltaT, weights = x_im**2 * ww, bins = np.arange(0, maxT, dtbin))
+        xs2_time = xs2_time / safe_denom
+        ys2_time, xc_bins_ignore = np.histogram(deltaT, weights = y_im**2 * ww, bins = np.arange(0, maxT, dtbin))
+        ys2_time = ys2_time / safe_denom
+
+        # Safe calculation of standard deviations
+        xs_diff = xs2_time - xc_time**2
+        ys_diff = ys2_time - yc_time**2
+        xs_time = np.sqrt(np.where(xs_diff < 0, 0, xs_diff)) * 2.355
+        ys_time = np.sqrt(np.where(ys_diff < 0, 0, ys_diff)) * 2.355
+
         err_xc_time = xs_time/np.sqrt(Tpdf_noa + 1e-8)/2.355
         err_yc_time = ys2_time/np.sqrt(Tpdf_noa + 1e-8)/2.355
         err_xs_time = xs_time/np.sqrt(2*Tpdf_noa + 1e-8)
         err_ys_time = ys_time/np.sqrt(2*Tpdf_noa + 1e-8)
 
-        #xc_time = xc_time/(Tpdf + 1e-10)
-        #yc_time = yc_time/(Tpdf + 1e-10)
+        fig4_axes[1,0].step(tbins[:-1] + dtbin/2, xc_time, color = 'k', linewidth = 0.5)
+        fig4_axes[1,0].errorbar(tbins[:-1] + dtbin/2, xc_time, yerr = err_xc_time, fmt = 'none', capsize = 2, color = 'k', linewidth = 0.5)
+        fig4_axes[1,0].step(tbins[:-1] + dtbin/2, yc_time, color = 'green', linewidth = 0.5)
+        fig4_axes[1,0].errorbar(tbins[:-1] + dtbin/2, yc_time, yerr = err_yc_time, fmt = 'none', capsize = 2, color = 'green', linewidth = 0.5)
 
-        ax4[1,0].step(tbins[:-1] + dtbin/2, xc_time, color = 'k', linewidth = 0.5)
-        ax4[1,0].errorbar(tbins[:-1] + dtbin/2, xc_time, yerr = err_xc_time, fmt = 'none', capsize = 2, color = 'k', linewidth = 0.5)
-        ax4[1,0].step(tbins[:-1] + dtbin/2, yc_time, color = 'green', linewidth = 0.5)
-        ax4[1,0].errorbar(tbins[:-1] + dtbin/2, yc_time, yerr = err_yc_time, fmt = 'none', capsize = 2, color = 'green', linewidth = 0.5)
+        fig4_axes[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [xc, xc], '--', color = 'k', linewidth = 0.5)
+        fig4_axes[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [yc, yc], '--',  color = 'green', linewidth = 0.5)
+        fig4_axes[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [min(rxx0), min(rxx0)], color = 'fuchsia')
+        fig4_axes[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [min(ryy0), min(ryy0)], color = 'fuchsia')
+        fig4_axes[1,0].plot([tbins[i_maxT] + dtbin/2, tbins[i_maxT] + dtbin/2], [min([0, xc, yc]), max([0, xc, yc])], '--', color = 'k', linewidth = 0.5)
 
-        ax4[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [xc, xc], '--', color = 'k', linewidth = 0.5)
-        ax4[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [yc, yc], '--',  color = 'green', linewidth = 0.5)
-        ax4[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [min(rxx0), min(rxx0)], color = 'fuchsia')
-        ax4[1,0].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [min(ryy0), min(ryy0)], color = 'fuchsia')
-        ax4[1,0].plot([tbins[i_maxT] + dtbin/2, tbins[i_maxT] + dtbin/2], [min([0, xc, yc]), max([0, xc, yc])], '--', color = 'k', linewidth = 0.5)
+        fig4_axes[1,0].set_xlabel('Time [s]')
+        fig4_axes[1,0].set_ylabel(r'X/Y Centroids [R$_s$]')
+        fig4_axes[1,0].set_xlim(0, maxT)
+        fig4_axes[1,0].set_ylim(min([0, xc, yc])*2, max([0, xc, yc])*2)
 
-        ax4[1,0].set_xlabel('Time [s]')
-        ax4[1,0].set_ylabel('X/Y Centroids [R$_s$]')
-        ax4[1,0].set_xlim(0, maxT)
-        ax4[1,0].set_ylim(min([0, xc, yc])*2, max([0, xc, yc])*2)
+        fig4_axes[1,1].step(tbins[:-1] + dtbin/2, xs_time, color = 'k', linewidth = 0.5)
+        fig4_axes[1,1].errorbar(tbins[:-1] + dtbin/2, xs_time, yerr = err_xs_time, fmt = 'none', capsize = 2, color = 'k', linewidth = 0.5)
+        fig4_axes[1,1].step(tbins[:-1] + dtbin/2, ys_time, color = 'green', linewidth = 0.5)
+        fig4_axes[1,1].errorbar(tbins[:-1] + dtbin/2, ys_time, yerr = err_ys_time, fmt = 'none', capsize = 2, color = 'green', linewidth = 0.5)
 
-        ax4[1,1].step(tbins[:-1] + dtbin/2, xs_time, color = 'k', linewidth = 0.5)
-        ax4[1,1].errorbar(tbins[:-1] + dtbin/2, xs_time, yerr = err_xs_time, fmt = 'none', capsize = 2, color = 'k', linewidth = 0.5)
-        ax4[1,1].step(tbins[:-1] + dtbin/2, ys_time, color = 'green', linewidth = 0.5)
-        ax4[1,1].errorbar(tbins[:-1] + dtbin/2, ys_time, yerr = err_ys_time, fmt = 'none', capsize = 2, color = 'green', linewidth = 0.5)
+        fig4_axes[1,1].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [sx, sx], '--', color = 'k', linewidth = 0.5)
 
-        ax4[1,1].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [sx, sx], '--', color = 'k', linewidth = 0.5)
-        ax4[1,1].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [sy, sy], '--', color = 'green', linewidth = 0.5)
-        ax4[1,1].plot([tbins[i_maxT] + dtbin/2, tbins[i_maxT] + dtbin/2], [min([0, sx, sy]), max([0, sx, sy])], '--', color = 'k', linewidth = 0.5)
+        # Indentation fixed: Removed the loose '2' and aligned formatting correctly
+        fig4_axes[1,1].plot([min(tbins + dtbin/2), max(tbins + dtbin/2)], [sy, sy], '--', color = 'green', linewidth = 0.5)
+        fig4_axes[1,1].plot([tbins[i_maxT] + dtbin/2, tbins[i_maxT] + dtbin/2], [min([0, sx, sy]), max([0, sx, sy])], '--', color = 'k', linewidth = 0.5)
 
-        ax4[1,1].set_xlabel('Time [s]')
-        ax4[1,1].set_ylabel('FWHM X/Y Size [R$_s$]')
-        ax4[1,1].set_xlim(0, maxT)
-        ax4[1,1].set_ylim(min([0, sx, sy])*2, max([0, sx, sy])*2)
+        fig4_axes[1,1].set_xlabel('Time [s]')
+        fig4_axes[1,1].set_ylabel(r'FWHM X/Y Size [R$_s$]')
+        fig4_axes[1,1].set_xlim(0, maxT)
+        fig4_axes[1,1].set_ylim(min([0, sx, sy])*2, max([0, sx, sy])*2)
 
-
-        # Plotting profiles along x and y
         r_max = max(np.concatenate((x_im, y_im))) * 1.2
         xbin = r_max/30
         xpdf, xloc = np.histogram(x_im, bins = np.arange(-r_max, r_max, xbin))
         ypdf, yloc = np.histogram(y_im, bins = np.arange(-r_max, r_max, xbin))
-        ax4[1,2].step(xloc[:-1] + xbin/2, xpdf, color = 'k', linewidth = 0.5)
-        ax4[1,2].step(yloc[:-1] + xbin/2, ypdf, color = 'green', linewidth = 0.5)
-        ax4[1,2].set_xlim(xlimits[0], xlimits[1])
-        ax4[1,2].set_ylim(0, max(np.concatenate((xpdf, ypdf))))
+        fig4_axes[1,2].step(xloc[:-1] + xbin/2, xpdf, color = 'k', linewidth = 0.5)
+        fig4_axes[1,2].step(yloc[:-1] + xbin/2, ypdf, color = 'green', linewidth = 0.5)
+        fig4_axes[1,2].set_xlim(xlimits[0], xlimits[1])
+        fig4_axes[1,2].set_ylim(0, max(np.concatenate((xpdf, ypdf))))
 
         print('FWHM source sizes (x & y) [degrees] = ', np.arctan(sx*0.5/(au - r_init))*360/np.pi, np.arctan(sy*0.5/(au - r_init))*360/np.pi)
         print('Source area (ellipse) [arcmin^2] = ', np.pi*sx*sy/4*16**2)
         print('Predicted FWHM source sizes [arcmin] =', np.arctan((rint[mloc1] - r_init)*0.5/(au - r_init))*360/np.pi)
 
-        # print('X-size [arcmin] = ', np.sqrt(np.mean(x_im**2 * ww - xc**2 * ww)/np.mean(ww)))
-        # print('Y-size [arcmin] = ', np.sqrt(np.mean(y_im**2 * ww - yc**2 * ww)/np.mean(ww)))
-
         plt.tight_layout()
 
-
-        # Save data to fits file
 
         p_hdr = fits.Header()
         t_hdr = fits.Header()
@@ -837,7 +768,7 @@ class Scattering:
         cols.append(fits.Column(name = 'ysize', format = 'E', array = [sy]))
         cols.append(fits.Column(name = 'xs_err', format = 'E', array = [err_sx]))
         cols.append(fits.Column(name = 'ys_err', format = 'E', array = [err_sx]))
-        cols.append(fits.Column(name = 'theta_HW', format = 'E', array = [np.arccos(mu_halfw)*180/np.pi]))
+        cols.append(fits.Column(name = 'theta_HW', format = 'E', array = [np.arccos(np.clip(mu_halfw, -1.0, 1.0))*180/np.pi]))
         cols.append(fits.Column(name = 't_peak', format = 'E', array = [t_max]))
         cols.append(fits.Column(name = 't_HM_before', format = 'E', array = [t_HM_before]))
         cols.append(fits.Column(name = 't_HM_after', format = 'E', array = [t_HM_after]))
